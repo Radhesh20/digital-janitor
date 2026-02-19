@@ -14,50 +14,43 @@ class DigitalJanitor(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        # Window Setup
-        self.title("Digital Janitor v1.0")
+        self.title("Digital Janitor v1.0") # Window Setup
         self.geometry("700x500")
-        self.resizable(False, False)
+        self.resizable(False, False) 
 
-        # Title
-        self.label_title = ctk.CTkLabel(self, text="DIGITAL JANITOR", font=("Roboto Medium", 24))
+        self.label_title = ctk.CTkLabel(self, text="DIGITAL JANITOR", font=("Roboto Medium", 24))  # Title
         self.label_title.pack(pady=20)
 
-        # Folder Selection Frame
-        self.frame_controls = ctk.CTkFrame(self)
+        self.frame_controls = ctk.CTkFrame(self)  # Folder Selection Frame
         self.frame_controls.pack(pady=10, padx=20, fill="x")
 
         self.entry_path = ctk.CTkEntry(self.frame_controls, placeholder_text="Select folder to clean...")
         self.entry_path.pack(side="left", fill="x", expand=True, padx=10, pady=10)
         
-        # Default to Downloads
-        default_path = os.path.join(os.path.expanduser("~"), "Downloads")
+        
+        default_path = os.path.join(os.path.expanduser("~"), "Downloads")  # Default to Downloads
         self.entry_path.insert(0, default_path)
 
         self.btn_browse = ctk.CTkButton(self.frame_controls, text="Browse", width=80, command=self.browse_folder)
         self.btn_browse.pack(side="right", padx=10)
 
-        # Big Clean Button
-        self.btn_clean = ctk.CTkButton(self, text="CLEAN NOW", font=("Roboto Medium", 16), height=50, fg_color="#e63946", hover_color="#d62828", command=self.start_cleaning_thread)
+        self.btn_clean = ctk.CTkButton(self, text="CLEAN NOW", font=("Roboto Medium", 16), height=50, fg_color="#e63946", hover_color="#d62828", command=self.start_cleaning_thread)  # Big Clean Button
         self.btn_clean.pack(pady=20, padx=20, fill="x")
 
-        # Progress Bar
-        self.progress = ctk.CTkProgressBar(self)
+        self.progress = ctk.CTkProgressBar(self)  # Progress Bar
         self.progress.pack(pady=10, padx=20, fill="x")
         self.progress.set(0)
 
-        # Log Window
-        self.textbox_log = ctk.CTkTextbox(self, height=200)
+        self.textbox_log = ctk.CTkTextbox(self, height=200) # Log Window
         self.textbox_log.pack(pady=10, padx=20, fill="x")
         self.textbox_log.insert("0.0", "Ready to clean...\n")
 
-        
         # --- FOOTER FRAME ---
         self.frame_footer = ctk.CTkFrame(self, fg_color="transparent")
         self.frame_footer.pack(side="bottom", fill="x", pady=5, padx=20)
 
         # Left: Branding
-        self.label_credits = ctk.CTkLabel(
+        self.label_credits = ctk.CTkLabel(  
             self.frame_footer, 
             text="Built by Radhesh Kumar | SCAPLET", 
             font=("Roboto", 12), 
@@ -65,7 +58,7 @@ class DigitalJanitor(ctk.CTk):
         )
         self.label_credits.pack(side="left")
 
-        # Right: Contact Button (Looks like a link)
+        # Right: Contact Button
         self.btn_contact = ctk.CTkButton(
             self.frame_footer,
             text="Contact Developer",
@@ -95,22 +88,21 @@ class DigitalJanitor(ctk.CTk):
             # 1. Copy to Clipboard (The fail-safe)
             self.clipboard_clear()
             self.clipboard_append(email)
-            self.update() # Required to finalize the clipboard action
+            self.update() 
             
-            # 2. Visual Feedback (Change button text temporarily)
+            # 2. Visual Feedback 
             original_text = self.btn_contact.cget("text")
             self.btn_contact.configure(text="Email Copied!", text_color="#2CC985") # Green color
             self.after(10000, lambda: self.btn_contact.configure(text=original_text, text_color="#3B8ED0")) # Reset after 20s
             
-            # 3. Try to open the default mailto handler (Browser or App)
+            # 3. open the Browser
             import webbrowser
             try:
                 webbrowser.open(f"mailto:{email}?subject=Digital Janitor Feedback")
             except:
-                pass # If it fails, we don't care because we already copied the email.
+                pass 
 
     def start_cleaning_thread(self):
-        # Run in a separate thread so the GUI doesn't freeze
         threading.Thread(target=self.clean_folder).start()
 
     def clean_folder(self):
@@ -122,7 +114,7 @@ class DigitalJanitor(ctk.CTk):
         self.btn_clean.configure(state="disabled", text="CLEANING...")
         self.progress.set(0)
         
-        # --- YOUR CUSTOM MAP ---
+        # --- EXTENSION MAP ---
         EXTENSION_MAP = {
             "Images":       [".jpg", ".jpeg", ".png", ".gif", ".svg", ".webp", ".bmp"],
             "Presentations":[".ppt", ".pptx"],
@@ -153,8 +145,7 @@ class DigitalJanitor(ctk.CTk):
             _, extension = os.path.splitext(filename)
             extension = extension.lower()
 
-            # Update progress bar
-            self.progress.set((index + 1) / total_files)
+            self.progress.set((index + 1) / total_files) # Update progress bar
             time.sleep(0.02) # Small delay for visual effect
 
             matched = False
@@ -166,8 +157,7 @@ class DigitalJanitor(ctk.CTk):
                     
                     dest_path = os.path.join(dest_folder, filename)
                     
-                    # Handle Duplicates
-                    base, ext = os.path.splitext(filename)
+                    base, ext = os.path.splitext(filename) # Handle Duplicates
                     counter = 1
                     while os.path.exists(dest_path):
                         dest_path = os.path.join(dest_folder, f"{base}_{counter}{ext}")
@@ -181,14 +171,11 @@ class DigitalJanitor(ctk.CTk):
                     except Exception as e:
                         self.log(f"❌ Error: {e}")
                     break
-            
-            # (Optional) Log skipped files if you want
-            # if not matched:
-            #     self.log(f"⚪ Skipped: {filename}")
-        
+
         self.log(f"\n COMPLETED! Moved {moved_count} files.")
         self.btn_clean.configure(state="normal", text="CLEAN NOW")
 
 if __name__ == "__main__":
     app = DigitalJanitor()
+
     app.mainloop()
